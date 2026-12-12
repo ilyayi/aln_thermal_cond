@@ -1,0 +1,10 @@
+One die period of a face-to-back hybrid-bonded DRAM stack, TSV pitch 40 um, Si 25 um (micro cell,
+explicit Manhattan BEOL, interface boundary resistances from the literature digest).
+Vertical resistance R'' (K mm2/W):
+  SiO2 everywhere            1.73 = BEOL 0.69 + Si 0.24 + backside passivation 0.28 + bond 0.29
+  flat films (all but Si)    1.49 = 0.86 of the period
+  AlN TSV liner only         1.72  (-0.8%, share 0.008; -2.3% at pitch 20, -0.2% at pitch 80; ideal wrap -4%)
+  AlN BEOL only              1.06
+  AlN backside + bond only   1.05
+  AlN everywhere             0.44  (-75%)
+The TSV liner sits beside the vertical path, not across it: heat crosses the flat films, not the liner.

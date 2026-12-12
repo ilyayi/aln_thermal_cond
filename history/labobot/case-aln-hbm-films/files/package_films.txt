@@ -1,0 +1,12 @@
+Package model (hbm4, hybrid-bonded 16-high stack) with layers taken from the die-period cells.
+Hottest DRAM (C); the GPU stays at 107.3 C in every case.
+  HB SiO2 (today)              78.3
+  HB AlN liner only            78.3
+  HB AlN BEOL only             76.3
+  HB AlN backside + bond only  75.6
+  HB all AlN films             72.9   (-5.4 K, gain 5.4 K)
+  all AlN, film k 5 W/mK       74.3   (-4.0 K)
+  all AlN, film k 60 W/mK      72.1   (-6.2 K)
+20-high (1200 W GPU, 40 W stack): 90.2 -> 82.1 C with all AlN films (under the 85 C trip).
+Staged plan (16-high slab): backside + bond 18.35 K, + caps 18.2 K, + upper wiring 17.6 K,
+against 20.8 K today and 16.6 K all AlN: the first stage gives about 3/4 of the benefit.

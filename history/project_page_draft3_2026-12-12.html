@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AlN film project</title>
+<meta name="claude:search" content="A plain one-page project description for a student capstone that measures how well thin aluminum nitride films spread heat sideways. It covers the samples, a thickness series on thin plastic strips, an infrared-camera measurement, the camera upgrades, pass marks, risks and open questions. Reads like a simple black-on-white memo with two small diagrams.">
+<style>
+:root{color-scheme:light dark;--m1:light-dark(#d4d6d9,#5a5d62);--m2:light-dark(#9ea3aa,#7a7f87);--m3:light-dark(#55585e,#a3a8b0);--ch:light-dark(#f7f8f9,#1d1f22);--post:light-dark(#e9dcc0,#6b6150);--gl1:light-dark(#d7ebf2,#3b5966);--gl2:light-dark(#a9cddb,#2a4450);--bg:light-dark(#fff,#161616);--ink:light-dark(#141414,#ececec);--mute:light-dark(#555,#a8a8a8);--line:light-dark(#ddd,#333);--soft:light-dark(#f4f4f4,#202020);--acc:light-dark(#c8102e,#ff6b7d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+main{max-width:720px;margin:0 auto;padding:40px 20px 80px}
+h1{font-size:36px;line-height:1.1;margin:0 0 8px}
+h2{font-size:22px;line-height:1.25;margin:44px 0 10px;padding-top:20px;border-top:1px solid var(--line)}
+p,li{max-width:68ch}
+ul,ol{padding-left:22px}li{margin:4px 0}
+.eq{border-top:1px solid var(--line);padding-top:6px;margin-top:26px}.eq h3{font-size:18px;line-height:1.3;margin:10px 0 4px}.src{color:var(--mute);font-size:14px;margin:0 0 8px}.katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0}.katex{font-size:1.05em}
+.note{color:var(--mute);font-size:15px;margin:0 0 24px}
+.box{background:var(--soft);padding:16px 18px;border-radius:6px;margin:20px 0}
+.box p{margin:6px 0}
+.big{font-size:19px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600}
+svg{display:block;width:100%;height:auto;margin:14px 0}svg.rig{min-width:620px}
+svg text{font:13px "Inter",system-ui,sans-serif;fill:var(--ink)}
+.cap{color:var(--mute);font-size:14px;margin-top:-6px}
+nav{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:15px;margin:18px 0 0}
+nav a{color:var(--mute)}
+strong.a{color:var(--acc)}
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+</head>
+<body>
+<main>
+<h1>AlN film project</h1>
+<p class="note">Draft 3 · 12 Dec 2026 · for team review. Changes from draft 2: AlN on one side only (tested first), we deposit the films ourselves at Nano3, and every run also coats an oxidized Si piece for thickness and cross-plane 3ω. Team plan and timeline: PB notes + updated plan and Gantt (team Google files, links removed in this public copy; see team/ for the current versions).</p>
+
+<div class="box big">
+<p><strong>In one sentence:</strong> we measure how well thin AlN films spread heat sideways, and how that changes with film thickness, using an upgraded IR camera.</p>
+<p><strong>Samples:</strong> we deposit the AlN ourselves in the Nano3 clean room (Ilya and Osama), on one side of thin Kapton strips. We only change the thickness.</p>
+</div>
+
+<nav>
+<a href="#why">Why</a><a href="#samples">Samples</a><a href="#measure">How we measure</a><a href="#k">How we get k</a><a href="#camera">Camera upgrades</a><a href="#pass">Pass marks</a><a href="#physics">Physics</a><a href="#risks">Risks</a><a href="#open">Open questions</a>
+</nav>
+<p class="note" style="margin-top:14px">Decided: in-plane measurement with our own IR camera, using the Ångström lock-in method, with the heater switched on and off every 10–20 s. Heater: a power resistor switched on and off by an Arduino. Laser methods (TDTR or FDTR) are out of scope.</p>
+
+<h2 id="why">Why this matters</h2>
+<ul>
+<li>In stacked memory chips (HBM), heat gets trapped in thin insulating films between the layers. In our model, those films are 86% of the heat resistance.</li>
+<li>AlN is an insulator that conducts heat much better than SiO₂, the material used today. But thin AlN films conduct far worse than bulk AlN, and nobody knows exactly how much worse at 0.5–4 µm.</li>
+<li>Measuring a few thicknesses tells us the film's real k, and whether the first layer of growth is a poor conductor.</li>
+</ul>
+
+<h2 id="samples">Samples</h2>
+<div class="box"><p><strong>Step 1: one test deposition before the full series (Feb 8–10).</strong> Put about 1 µm of AlN on one side of 7.5 µm Kapton, plus an oxidized Si witness piece. Check whether the strip lies flat, curls or cracks, both free and clamped taut in the rig. This is the go/no-go for one-sided coating (see Physics, card 7). If it curls, we coat both sides with the same thickness, or switch to silicon nitride membrane windows.</p></div>
+<ul>
+<li><strong>Material:</strong> AlN from the Nano3 tool's standard recipe. We don't tune the recipe. Which tool (sputtering is more common for AlN than PECVD), its substrate temperature and its film stress are still to be confirmed.</li>
+<li><strong>Substrate:</strong> thin Kapton film (7.5 µm). Kapton is a poor conductor, so the AlN carries most of the heat. Thicker Kapton reduces curling but also hides the AlN (see Physics, card 7), so we stay with 7.5 µm.</li>
+<li><strong>AlN on one side:</strong> one deposition run per thickness, and the camera looks at the strip from one side only. Through the strip's thickness the temperature evens out in about 0.3 ms (card 3), so one view is enough either way. The risk is curling from film stress, which the test deposition checks first.</li>
+<li><strong>Why not SiO₂, glass or an (oxidized) silicon wafer?</strong> A thick substrate carries almost all the heat sideways. 1 µm of AlN carries about 0.4% of it on a 1 mm glass slide and about 0.01% on oxidized silicon, so the camera can't see the film. Oxidized silicon pieces are still useful as witness pieces (thickness, AFM, cross-plane 3ω). For a first practice film, 1 µm of SiO₂ on Kapton carries about 57% of the heat, so SiO₂-on-Kapton strips are a good way to debug the rig before AlN.</li>
+<li><strong>Thicknesses:</strong> set by deposition time, one side only.</li>
+<li><strong>Strips:</strong> cut to about 5 × 20 mm after deposition: 5 mm in each clamp and about 10 mm free in the middle. The heat fades out within 2 mm, so 10 mm is plenty.</li>
+<li><strong>Witness piece:</strong> each run also coats a small oxidized silicon piece. It gives the real film thickness (profilometer or ellipsometer), the roughness and grain size (AFM), and a sample for the cross-plane 3ω measurement if PB's lab has the setup.</li>
+<li><strong>Reference strips of known k:</strong> bare Kapton (about 0.12 W/m·K) and steel foil (about 15 W/m·K).</li>
+</ul>
+<div class="scroll">
+<table>
+<thead><tr><th>AlN (one side)</th><th>Strips</th><th>Share of heat carried by AlN*</th></tr></thead>
+<tbody>
+<tr><td>0 (bare Kapton)</td><td>3</td><td>0%</td></tr>
+<tr><td>0.5 µm</td><td>3</td><td>62–85%</td></tr>
+<tr><td>1 µm</td><td>3</td><td>77–92%</td></tr>
+<tr><td>2 µm</td><td>3</td><td>87–96%</td></tr>
+<tr><td>4 µm</td><td>3</td><td>93–98%</td></tr>
+</tbody>
+</table>
+</div>
+<p class="cap">*Estimated, assuming the film's k is 3–10 W/m·K (thin-film AlN is far below bulk AlN's ~285). 15 strips in total, plus one oxidized Si witness piece per run.</p>
+
+<h2 id="measure">How we measure</h2>
+<div class="scroll"><svg class="rig" viewBox="0 0 760 520" role="img" aria-label="Side view of the setup. An IR camera with a close-up lens hangs from a stand above a small vacuum chamber and looks down through an IR window in the lid. Inside, the sample strip is clamped at one end in a copper clamp on a power resistor heater, with a thermocouple on the clamp; the other end hangs free. Wires go through a feedthrough to an Arduino, a MOSFET switch and a 12 volt supply. A hose on the lid goes to a vacuum pump, and the camera and Arduino connect to a laptop that shows the thermal image. An inset shows the strip's layers: black coating, the AlN film and 7.5 micrometre Kapton, bare underneath.">
+<defs>
+<linearGradient id="hot" x1="0" x2="1"><stop offset="0" stop-color="#e8361c"/><stop offset=".25" stop-color="#f29a1d"/><stop offset=".6" stop-color="#6a3d8f"/><stop offset="1" stop-color="#1b1b3a"/></linearGradient>
+<linearGradient id="glass" x1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--gl1)"/><stop offset="1" stop-color="var(--gl2)"/></linearGradient>
+<linearGradient id="body" x1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4d52"/><stop offset="1" stop-color="#1e1f22"/></linearGradient>
+</defs>
+<!-- table -->
+<rect x="0" y="470" width="760" height="14" fill="var(--m1)"/>
+<!-- stand + arm -->
+<rect x="604" y="30" width="14" height="440" fill="var(--m2)"/>
+<rect x="590" y="462" width="42" height="8" fill="var(--m3)"/>
+<rect x="404" y="40" width="214" height="12" rx="2" fill="var(--m2)"/>
+<!-- camera -->
+<rect x="290" y="18" width="120" height="64" rx="7" fill="url(#body)"/>
+<rect x="298" y="26" width="26" height="6" rx="2" fill="#c8102e"/>
+<rect x="322" y="82" width="56" height="40" fill="var(--m3)"/>
+<g stroke="var(--m2)" stroke-width="2"><line x1="322" y1="90" x2="378" y2="90"/><line x1="322" y1="97" x2="378" y2="97"/><line x1="322" y1="104" x2="378" y2="104"/></g>
+<rect x="326" y="120" width="48" height="6" rx="2" fill="url(#glass)"/>
+<text x="280" y="44" text-anchor="end">IR camera (ours)</text>
+<text x="280" y="62" text-anchor="end" fill="var(--mute)">raw data out, ≥9 frames/s</text>
+<text x="314" y="108" text-anchor="end">close-up lens</text>
+<text x="314" y="125" text-anchor="end" fill="var(--mute)">~25 µm per pixel</text>
+<!-- chamber -->
+<rect x="150" y="170" width="400" height="285" rx="10" fill="var(--ch)" stroke="var(--m3)" stroke-width="8"/>
+<rect x="300" y="164" width="100" height="12" fill="url(#glass)" stroke="var(--m3)" stroke-width="1"/>
+<rect x="148" y="455" width="30" height="15" fill="var(--m3)"/><rect x="522" y="455" width="30" height="15" fill="var(--m3)"/>
+<text x="166" y="197" fill="var(--mute)">vacuum chamber</text>
+<text x="408" y="197" fill="var(--mute)">ZnSe / Ge window</text>
+<!-- view cone -->
+<path d="M330 126 L274 262 M370 126 L440 262" stroke="var(--acc)" stroke-dasharray="4 4" fill="none"/>
+<!-- pump port + hose -->
+<rect x="482" y="140" width="24" height="28" fill="var(--m2)"/><rect x="476" y="136" width="36" height="7" fill="var(--m3)"/>
+<path d="M494 136 C494 100 540 112 590 112 L700 112" stroke="var(--m3)" stroke-width="9" fill="none" stroke-linecap="round"/>
+<text x="640" y="100">to vacuum pump</text>
+<!-- inside: base, post, heater, clamp, strip -->
+<rect x="170" y="420" width="360" height="10" fill="var(--m2)"/>
+<rect x="215" y="300" width="20" height="120" fill="var(--m1)" stroke="var(--m3)"/>
+<rect x="183" y="268" width="84" height="32" rx="3" fill="var(--m1)" stroke="var(--m3)"/>
+<g stroke="var(--m3)"><line x1="195" y1="270" x2="195" y2="298"/><line x1="207" y1="270" x2="207" y2="298"/><line x1="219" y1="270" x2="219" y2="298"/><line x1="231" y1="270" x2="231" y2="298"/><line x1="243" y1="270" x2="243" y2="298"/></g>
+<rect x="222" y="256" width="52" height="7" fill="#b87333"/><rect x="222" y="264" width="52" height="4" fill="#b87333"/>
+<circle cx="248" cy="252" r="4" fill="var(--m3)"/>
+<rect x="274" y="263" width="168" height="3" fill="url(#hot)"/>
+<rect x="440" y="256" width="34" height="7" fill="var(--m2)" stroke="var(--m3)" stroke-width=".8"/><rect x="440" y="264" width="34" height="8" fill="var(--m2)" stroke="var(--m3)" stroke-width=".8"/>
+<circle cx="457" cy="252" r="4" fill="var(--m3)"/>
+<path d="M474 264 l4 -6 l6 12 l6 -12 l6 12 l6 -12 l6 12 l6 -12 l4 6" stroke="var(--m3)" stroke-width="2" fill="none"/>
+<rect x="518" y="240" width="14" height="180" fill="var(--post)"/>
+<circle cx="230" cy="252" r="3.5" fill="#e8c020" stroke="var(--m3)"/>
+<text x="290" y="236">strip: ~10 mm free span, held taut</text>
+<text x="245" y="312">resistor heater + copper clamp</text>
+<text x="436" y="294">cold clamp</text>
+<text x="436" y="310" fill="var(--mute)">+ light spring</text>
+<text x="245" y="327" fill="var(--mute)">aluminum post · thermocouple (yellow)</text>
+<!-- wiring inside to feedthrough -->
+<rect x="132" y="282" width="26" height="26" rx="3" fill="var(--m2)" stroke="var(--m3)"/>
+<path d="M190 300 C170 310 165 300 158 292" stroke="#c8102e" stroke-width="2" fill="none"/>
+<path d="M200 300 C180 318 168 306 158 299" stroke="var(--ink)" stroke-width="2" fill="none"/>
+<path d="M230 249 C210 225 170 270 158 304" stroke="#e8c020" stroke-width="2" fill="none"/>
+<text x="16" y="212" fill="var(--mute)">feedthrough →</text>
+<!-- electronics -->
+<rect x="15" y="222" width="100" height="48" rx="4" fill="#55585e"/><text x="65" y="251" text-anchor="middle" fill="#fff">12 V supply</text>
+<rect x="15" y="300" width="100" height="36" rx="4" fill="#2d6a3e"/><text x="65" y="323" text-anchor="middle" fill="#fff">MOSFET</text>
+<rect x="15" y="372" width="100" height="70" rx="5" fill="#00878f"/><text x="65" y="404" text-anchor="middle" fill="#fff">Arduino</text><text x="65" y="422" text-anchor="middle" fill="#fff">+ TC amp</text>
+<path d="M65 270 L65 300" stroke="#c8102e" stroke-width="2"/>
+<path d="M65 336 L65 372" stroke="var(--ink)" stroke-width="2" stroke-dasharray="3 2"/>
+<path d="M115 318 C125 318 125 295 132 295" stroke="#c8102e" stroke-width="2" fill="none"/>
+<path d="M115 405 C128 405 124 305 132 303" stroke="#e8c020" stroke-width="2" fill="none"/>
+<text x="20" y="504" fill="var(--mute)">heater on/off every 10–20 s</text>
+<!-- laptop -->
+<rect x="636" y="390" width="116" height="70" rx="4" fill="var(--m3)"/>
+<rect x="642" y="396" width="104" height="58" fill="#111"/>
+<rect x="650" y="418" width="88" height="6" fill="url(#hot)"/>
+<path d="M650 448 C670 436 690 444 738 446" stroke="#fff" stroke-width="1.5" fill="none"/>
+<rect x="626" y="460" width="136" height="7" rx="2" fill="var(--m2)"/>
+<text x="694" y="504" text-anchor="middle">laptop: Python fit</text>
+<path d="M410 30 C470 20 560 24 590 70 C628 140 628 300 690 390" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="5 3" fill="none"/>
+<path d="M115 440 C150 500 560 500 640 462" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="5 3" fill="none"/>
+<text x="400" y="504" text-anchor="middle" fill="var(--mute)">USB: camera and Arduino to laptop</text>
+<!-- inset: strip layers -->
+<path d="M380 266 L380 334" stroke="var(--mute)" stroke-dasharray="3 3"/>
+<rect x="300" y="334" width="212" height="82" rx="4" fill="var(--bg)" stroke="var(--mute)"/>
+<rect x="310" y="344" width="70" height="10" fill="#1a1a1a" stroke="var(--mute)" stroke-width=".8"/>
+<rect x="310" y="354" width="70" height="16" fill="#8fb3c9"/>
+<rect x="310" y="370" width="70" height="24" fill="#e8a33d"/>
+<text x="388" y="352">black coat</text>
+<text x="388" y="368">AlN</text>
+<text x="388" y="387">Kapton 7.5 µm</text>
+<text x="388" y="406" fill="var(--mute)">(no film underneath)</text>
+</svg></div>
+<p class="cap">Side view, not to scale. The strip is clamped at both ends and pulled lightly taut by a spring, so it stays flat. Inset: the strip's layers; the camera sees the black-coated side.</p>
+
+<p><strong>Parts:</strong></p>
+<div class="scroll">
+<table>
+<thead><tr><th>Part</th><th>What it is</th><th>Job</th></tr></thead>
+<tbody>
+<tr><td>Heater</td><td>47 Ω, 5 W power resistor with a small copper clamp screwed on top, on a 3 × 3 × 12 mm aluminum post</td><td>Heats one end of the strip; the post leaks heat so the heater stays about 10 K above room temperature</td></tr>
+<tr><td>Cold clamp</td><td>Small metal clamp on a light spring (or a few-gram weight over a pin)</td><td>Holds the other end and keeps the strip taut and flat</td></tr>
+<tr><td>Switch</td><td>MOSFET module and a 5–12 V supply</td><td>Turns the heater on and off</td></tr>
+<tr><td>Controller</td><td>Arduino</td><td>Sets the on/off timing; logs heater power and temperature</td></tr>
+<tr><td>Thermocouple</td><td>Thin type-K wire glued to the clamp, read by an amplifier board on the Arduino</td><td>Heater temperature; reference for the camera check</td></tr>
+<tr><td>Chamber</td><td>Small box or vacuum desiccator, rough pump, wire feedthrough</td><td>Removes air cooling</td></tr>
+<tr><td>Window</td><td>ZnSe or Ge disc; thin plastic (LDPE) film as the cheap option</td><td>Lets the camera see in</td></tr>
+<tr><td>Camera</td><td>Our IR camera, close-up lens, rigid stand</td><td>Films the strip</td></tr>
+<tr><td>Software</td><td>Python on a laptop</td><td>Reads raw frames and fits k</td></tr>
+</tbody>
+</table>
+</div>
+
+<p><strong>Steps:</strong></p>
+<ol>
+<li>Clamp one end of the strip in the heater clamp and the other in the cold clamp, black side up, leaving about 10 mm free between them. The spring pulls it lightly taut so it lies flat.</li>
+<li>Close the chamber and pump it down. With the air gone, the strip loses heat only by radiation, and that loss is the same for every strip.</li>
+<li>The Arduino switches the heater on and off every 10–20 seconds. At 12 V and 47 Ω (3 W), the clamp swings about 1–3 °C.</li>
+<li>The camera records raw frames for at least 10 on/off cycles.</li>
+<li>Python finds, for every pixel along the strip, how big the temperature swing is and how late it arrives. Further from the heater, the swing is smaller and later. Those two numbers give how fast heat moves along the strip (the Ångström method), even with heat leaking off the surface. The fit includes the cold clamp at the far end.</li>
+<li>Cross-check: leave the heater on steadily and fit the temperature curve along the strip (the fin method).</li>
+</ol>
+
+<h2 id="k">How we get the film's k</h2>
+<p>Each strip gives one number: how much heat the whole strip carries sideways (Kapton + coating + AlN). Plot that number against AlN thickness:</p>
+<svg viewBox="0 0 680 250" role="img" aria-label="A line plot: heat carried along the strip rises in a straight line with AlN thickness. The slope is the film's k and the starting value is the bare Kapton.">
+<line x1="90" y1="210" x2="640" y2="210" stroke="var(--ink)"/>
+<line x1="90" y1="210" x2="90" y2="20" stroke="var(--ink)"/>
+<text x="300" y="242">AlN thickness, one side (0 → 4 µm)</text>
+<text x="0" y="24">heat carried</text><text x="0" y="40">along strip</text>
+<line x1="90" y1="180" x2="620" y2="40" stroke="var(--acc)" stroke-width="2.5"/>
+<g fill="var(--ink)">
+<circle cx="90" cy="180" r="5"/><circle cx="156" cy="163" r="5"/><circle cx="222" cy="145" r="5"/><circle cx="355" cy="110" r="5"/><circle cx="620" cy="40" r="5"/>
+</g>
+<text x="104" y="200">start = bare Kapton + coating (cancels out)</text>
+<text x="400" y="78" fill="var(--acc)">slope = AlN's in-plane k</text>
+</svg>
+<ul>
+<li>The <strong>slope</strong> of the line is the film's k. The Kapton and black coating are the same on every strip, so they drop out.</li>
+<li>If the thinnest points fall below the line, the bottom part of the film conducts worse. The plot shows how thick that poor layer is.</li>
+</ul>
+
+<h2 id="camera">Camera upgrades (what we build)</h2>
+<p>The temperature along the strip fades out within about <strong>0.3–2 mm</strong>. To see that clearly, each camera pixel must cover about <strong class="a">0.02–0.03 mm</strong>. A normal IR camera covers about 0.5–1 mm per pixel, so it needs these upgrades:</p>
+<ol>
+<li><strong>Close-up lens</strong> on a rigid mount. This is the main purchase.</li>
+<li><strong>Sharpness check:</strong> image a hot sharp edge to measure the blur, then correct for it.</li>
+<li><strong>Black coating</strong> on every strip, so the camera reads temperature correctly. Thin films and thin Kapton are partly see-through in infrared.</li>
+<li><strong>Temperature check</strong> against a thermocouple at 3 temperatures, using raw camera data with auto-settings off (ASTM E1933).</li>
+<li><strong>Noise reduction:</strong> average many frames and lock onto the heater's rhythm.</li>
+<li><strong>Python script</strong> that reads the video, pulls out the temperature along each strip, fits k and gives the uncertainty.</li>
+</ol>
+
+<h2 id="pass">Pass marks</h2>
+<ul>
+<li>Kapton and steel reference strips read within 15% of their known k.</li>
+<li>Repeat strips of the same thickness agree within 10%.</li>
+<li>The two methods (Ångström and fin) agree within 20%.</li>
+<li>The camera gives at least 15 pixels across the fade-out length on bare Kapton.</li>
+<li>Thermocouple and camera agree within ±0.5 °C.</li>
+<li><strong>Result:</strong> AlN's in-plane k with error bars, whether it changes with thickness, and how thick any poor bottom layer is.</li>
+</ul>
+
+<h2 id="physics">The physics behind the design</h2>
+<p>Each design choice above comes from a principle we learned in class. Values are realistic for our strips: 7.5 µm Kapton (k = 0.12 W/m·K), thin-film AlN with k = 3–10 W/m·K on one side, vacuum, and room temperature (T = 300 K).</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Principle</th><th>Course</th><th>Result</th><th>What it decides</th></tr></thead>
+<tbody>
+<tr><td>Radiation loss</td><td>NANO 117</td><td>h ≈ 5.8 W/m²K</td><td>Vacuum and black coat</td></tr>
+<tr><td>Heat spreading along a thin strip (fin)</td><td>NANO 117</td><td>Heat fades out within 0.28–1.9 mm</td><td>20 µm/pixel lens; 10 mm span</td></tr>
+<tr><td>Diffusion time through the thickness</td><td>NANO 117, 158</td><td>About 0.3 ms</td><td>The camera reads the AlN's temperature</td></tr>
+<tr><td>Periodic heat wave (Ångström)</td><td>NANO 117</td><td>16–60° phase lag per mm</td><td>Heater on/off every 10–20 s</td></tr>
+<tr><td>Heater power and thermal mass</td><td>NANO 107, 117</td><td>About 1.3 K swing; +10 K average</td><td>Aluminum post under the heater</td></tr>
+<tr><td>Heat capacity</td><td>NANO 148</td><td>Dulong–Petit is 1.6× too high</td><td>Use measured c<sub>p</sub></td></tr>
+<tr><td>Thermal mismatch stress</td><td>NANO 108, 112</td><td>One-sided AlN curls to about 1.3 mm radius</td><td>Test one strip first; both sides is the backup</td></tr>
+<tr><td>Wien's law and diffraction</td><td>NANO 117, PHYS 2C</td><td>Peak at 9.7 µm; blur about 12–18 µm</td><td>LWIR camera; 20 µm pixels are the limit</td></tr>
+<tr><td>Averaging noise</td><td>Statistics</td><td>1.7 mK after 900 frames</td><td>Record 10+ cycles</td></tr>
+<tr><td>Kinetic theory of k</td><td>NANO 117, 158</td><td>1–2 nm grains give k ≈ 6–11 W/m·K</td><td>Why thickness should matter</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="eq">
+<h3>1. In vacuum, the strip loses heat only by radiation</h3>
+<p class="src">NANO 117, Multiscale Transport: Stefan–Boltzmann law and Newton's law of cooling (course equation sheet)</p>
+<p>For a small temperature rise, radiation acts like a heat-transfer coefficient:</p>
+$$q''_{rad}=\varepsilon\sigma\left(T_s^4-T_{surr}^4\right)\approx h_{rad}\,(T_s-T_{surr}),\qquad h_{rad}=4\varepsilon\sigma T^3$$
+$$h_{rad}=4(0.95)(5.67\times10^{-8})(300)^3\approx 5.8\ \mathrm{W\,m^{-2}K^{-1}}$$
+<p><strong>Decision:</strong> measure in vacuum, with a black coat (ε ≈ 0.95) on every strip. In air, natural convection adds about 8 W/m²K, which more than doubles the loss and shortens the heat's reach (next card).</p>
+</div>
+
+<div class="eq">
+<h3>2. The heat fades out within 0.3–1.9 mm, which sets the lens and strip length</h3>
+<p class="src">NANO 117: Fourier's law plus energy conservation on a thin strip (a fin). Same method as PS 3, with heat lost through the surface</p>
+$$\frac{d}{dx}\!\left(G\,\frac{d\theta}{dx}\right)-2h\,\theta=0,\qquad G=\sum_i k_i t_i$$
+$$\theta\propto e^{-x/L_d},\qquad L_d=\sqrt{\frac{G}{2h}}$$
+<p>θ is the temperature rise above the surroundings. G is the strip's sideways conductance per unit width, and the 2 counts both faces.</p>
+$$\text{bare Kapton: } G=(0.12)(7.5\times10^{-6})=9.0\times10^{-7}\ \mathrm{W/K}$$
+$$L_d=\sqrt{\frac{9.0\times10^{-7}}{2(5.8)}}=0.28\ \mathrm{mm}$$
+$$\text{4 µm AlN, }k=10:\ G=4.1\times10^{-5}\ \mathrm{W/K}\ \Rightarrow\ L_d=1.9\ \mathrm{mm}$$
+$$\text{pixel: }\Delta x\le\frac{L_d}{15}=19\ \mathrm{\mu m},\qquad \text{far clamp: } e^{-10/1.9}=0.5\%$$
+<p><strong>Decision:</strong> a close-up lens of about 20 µm per pixel. A 10 mm free span is long enough, because the far clamp changes the profile by under 0.5%. In air, L<sub>d</sub> drops to 0.18 mm, which would need 12 µm pixels.</p>
+</div>
+
+<div class="eq">
+<h3>3. The strip is one temperature through its thickness</h3>
+<p class="src">NANO 117: heat diffusion equation and thermal diffusivity α = k/ρc. NANO 158, Kinetics: diffusion time τ = L²/4D (same math, with α in place of D)</p>
+$$\frac{\partial T}{\partial t}=\alpha\frac{\partial^2T}{\partial z^2},\qquad \alpha_{Kapton}=\frac{0.12}{(1420)(1090)}=7.8\times10^{-8}\ \mathrm{m^2/s}$$
+$$\tau=\frac{d^2}{4\alpha}=\frac{(9.5\times10^{-6})^2}{4(7.8\times10^{-8})}\approx 0.3\ \mathrm{ms}\ \ll\ 10\ \mathrm{s}$$
+<p>The temperature difference between top and bottom is q″t/k ≈ (29 W/m²)(7.5 µm)/(0.12) ≈ 2 mK, far below what the camera can see.</p>
+<p><strong>Decision:</strong> the camera reads the coated top surface, and that is the AlN's temperature at that point. The one-dimensional model is valid. This is also why one camera view is enough: with AlN on one side or both, the conductances simply add up.</p>
+</div>
+
+<div class="eq">
+<h3>4. The heater period should be 10–20 s</h3>
+<p class="src">NANO 117: heat diffusion equation with a periodic heat source (the Ångström method)</p>
+$$G\frac{\partial^2\theta}{\partial x^2}=2h\,\theta+C\frac{\partial\theta}{\partial t}$$
+$$\theta=\Re\!\left[\Theta(x)e^{i\omega t}\right],\qquad m^2=\frac{2h+i\omega C}{G}$$
+<p>C = Σρc<sub>p</sub>t is the heat capacity per area. The wave's amplitude decays as e<sup>−Re(m)x</sup>, and its phase lags by Im(m) per unit length. Measuring both gives the diffusivity, whatever the surface loss:</p>
+$$\alpha_{eff}=\frac{G}{C}=\frac{\omega\,L^2}{2\,\ln(A_1/A_2)\,\Delta\phi}$$
+<div class="scroll"><table>
+<thead><tr><th>Strip</th><th>0.05 Hz (20 s)</th><th>0.1 Hz (10 s)</th><th>0.5 Hz (2 s)</th></tr></thead>
+<tbody>
+<tr><td>Bare Kapton</td><td>0.27 mm, 32°/mm</td><td>0.27 mm, 62°/mm</td><td>0.19 mm, 220°/mm</td></tr>
+<tr><td>2 µm AlN, k = 3</td><td>0.75 mm, 16°/mm</td><td>0.71 mm, 31°/mm</td><td>0.46 mm, 99°/mm</td></tr>
+<tr><td>4 µm AlN, k = 10</td><td>1.81 mm, 9°/mm</td><td>1.67 mm, 16°/mm</td><td>1.01 mm, 48°/mm</td></tr>
+</tbody></table></div>
+<p class="cap">Each cell gives the amplitude decay length and the phase lag per mm.</p>
+<p><strong>Decision:</strong> switch the heater every 10–20 s (0.05–0.1 Hz), not every 2 s. At 2 s, the wave on bare Kapton dies within 0.19 mm, which the lens can't resolve. At 10–20 s, it reaches as far as the steady profile, and the phase lag is still large enough to measure.</p>
+</div>
+
+<div class="eq">
+<h3>5. The heater needs a small aluminum post</h3>
+<p class="src">NANO 107, Electronic Devices and Circuits: P = V²/R. NANO 117: lumped capacitance and energy conservation (E<sub>in</sub> − E<sub>out</sub> = E<sub>stored</sub>)</p>
+$$P=\frac{V^2}{R}=\frac{12^2}{47}=3.1\ \mathrm{W},\qquad I=0.26\ \mathrm{A}\ (\text{MOSFET loss } I^2R_{on}\approx 3\ \mathrm{mW})$$
+$$C\frac{dT}{dt}=P(t)-G_m\,(T-T_\infty)$$
+$$\overline{\Delta T}=\frac{\bar P}{G_m},\qquad |\Delta T_1|=\frac{P_1}{\sqrt{G_m^2+(\omega C)^2}}$$
+<p>The on/off wave has a mean power of P/2 = 1.5 W and a first harmonic of P<sub>1</sub> = 2P/π = 1.95 W. The clamp plus resistor has C ≈ 2.3 J/K.</p>
+$$G_m=\frac{kA}{L}=\frac{(200)(9\times10^{-6})}{0.012}=0.15\ \mathrm{W/K}\quad\text{(Al post, 3×3×12 mm)}$$
+$$\overline{\Delta T}=\frac{1.5}{0.15}=10\ \mathrm{K}$$
+$$|\Delta T_1|_{0.1\,\mathrm{Hz}}=\frac{1.95}{\sqrt{0.15^2+(0.63\cdot2.3)^2}}\approx1.3\ \mathrm{K}$$
+<p><strong>Decision:</strong> mount the heater on a small aluminum post, not an insulating one. In vacuum, an insulating post (G<sub>m</sub> ≈ 0.02 W/K) would let the heater creep about 77 K above room temperature. The swing of 1.3–2.7 K at the clamp is enough to follow down the strip.</p>
+</div>
+
+<div class="eq">
+<h3>6. Use AlN's measured heat capacity, not the classical limit</h3>
+<p class="src">NANO 148, Thermodynamics of Materials: Dulong–Petit and the Debye model (Heat Capacity I and II)</p>
+$$c_V^{DP}=3R\ \text{per mole of atoms}=\frac{6R}{M_{AlN}}=\frac{6(8.314)}{0.04099}=1217\ \mathrm{J\,kg^{-1}K^{-1}}$$
+$$c_V^{Debye}=\frac{9R}{M}\left(\frac{T}{\theta_D}\right)^3\!\int_0^{\theta_D/T}\frac{2\,x^4e^x}{(e^x-1)^2}\,dx$$
+$$\theta_D\approx950\ \mathrm K\ \Rightarrow\ c_V\approx773\ \mathrm{J\,kg^{-1}K^{-1}}$$
+<p>The measured value is about 740 J/kg·K. AlN's Debye temperature is far above room temperature, so Dulong–Petit overestimates by 1.6×.</p>
+<p><strong>Decision:</strong> the Ångström method gives G = α<sub>eff</sub>·C, so C must be right. At 4 µm, AlN holds 45% of the strip's heat capacity, and Dulong–Petit would inflate k by 29%. Use literature or DSC c<sub>p</sub>, cross-checked against Debye.</p>
+</div>
+
+<div class="eq">
+<h3>7. AlN on one side may curl the strip, so we test it first</h3>
+<p class="src">NANO 108, Materials Science: thermal strain in the generalized Hooke's law (Duhamel–Neumann). NANO 112, Fabrication: deposition temperature and film stress</p>
+$$\varepsilon_{th}=\Delta\alpha\,\Delta T=(20-4.5)\times10^{-6}\,(573-300)=4.2\times10^{-3}$$
+$$\sigma_f=\frac{E_f}{1-\nu_f}\,\varepsilon_{th}=\frac{200\ \mathrm{GPa}}{0.76}(4.2\times10^{-3})\approx1.1\ \mathrm{GPa}\ \text{(compressive)}$$
+<p>For a two-layer strip, the curvature formula gives a curl radius of about <strong>1.3 mm</strong> for AlN on one side of 7.5 µm Kapton. Thicker Kapton helps only slowly, and it hides the AlN: on 25 µm Kapton the radius is about 4 mm but the AlN's share of the heat falls to about 67%, and lying really flat (radius above about 30 mm) needs about 125 µm Kapton, where the AlN carries only about 29%. Pulling the strip taut along its length does not stop it from curling across its 5 mm width. With equal films on both sides, the bending moments cancel and the strip stays flat.</p>
+<p><strong>Decision:</strong> try one-sided AlN on 7.5 µm Kapton first, because it is one run per thickness and simpler to make. The test deposition (Samples, step 1) is the go/no-go. If it curls, coat both sides with the same thickness, or use silicon nitride membrane windows. The real stress may be much lower than this estimate, since it depends on the tool's deposition temperature and its own growth stress, which we still need from Nano3.</p>
+</div>
+
+<div class="eq">
+<h3>8. The camera band, and the limit on pixel size</h3>
+<p class="src">NANO 117: Wien's displacement law (PS 2). PHYS 2C: diffraction</p>
+$$\lambda_{max}=\frac{2898\ \mathrm{\mu m\,K}}{300\ \mathrm K}=9.7\ \mathrm{\mu m}$$
+$$r_{Airy}=1.22\,\lambda N=1.22(10\ \mathrm{\mu m})(1\text{–}1.5)\approx12\text{–}18\ \mathrm{\mu m}$$
+<p><strong>Decision:</strong> a long-wave (8–14 µm) camera matches room-temperature emission. Optics can't resolve much below about 15 µm, so 20 µm pixels are the practical limit. That's another reason to keep the vacuum: it keeps L<sub>d</sub> long enough for these pixels.</p>
+</div>
+
+<div class="eq">
+<h3>9. Averaging frames beats camera noise</h3>
+<p class="src">Statistics of averaging: the standard deviation of a mean, as in the NANO 117 kinetic-theory notes on Gaussian distributions</p>
+$$\sigma_{\bar T}=\frac{\mathrm{NETD}}{\sqrt N}=\frac{50\ \mathrm{mK}}{\sqrt{900}}=1.7\ \mathrm{mK}\qquad(9\ \mathrm{fps}\times100\ \mathrm s)$$
+<p>Three decay lengths from the heater, a 1 K swing is still e<sup>−3</sup> × 1 K = 50 mK, about 30× the averaged noise.</p>
+<p><strong>Decision:</strong> record at least 10 heater cycles, and demodulate (lock in) at the heater frequency.</p>
+</div>
+
+<div class="eq">
+<h3>10. Why thin AlN conducts poorly, and why thickness should matter</h3>
+<p class="src">NANO 117: kinetic theory of thermal conductivity and the scaling of k in thin films. NANO 158: grain size and grain growth</p>
+$$k=\tfrac13\,C\,v\,\Lambda,\qquad \frac1{\Lambda}=\frac1{\Lambda_{bulk}}+\frac1{d_{grain}}$$
+$$\Lambda_{bulk}=\frac{3k}{Cv}=\frac{3(285)}{(2.41\times10^6)(7000)}\approx51\ \mathrm{nm}\ (\text{gray estimate})$$
+$$d_{grain}=1\text{–}2\ \mathrm{nm}\Rightarrow k\approx6\text{–}11;\qquad d_{grain}=20\ \mathrm{nm}\Rightarrow k\approx80\ \ (\mathrm{W\,m^{-1}K^{-1}})$$
+<p>Phonons scatter at grain boundaries. Very fine-grained AlN fits our 3–10 W/m·K planning range matches grains a few nanometres across. Columnar films grow wider grains as they thicken.</p>
+<p><strong>Decision:</strong> this is the hypothesis the thickness series tests. If k rises with thickness, grain growth is the likely reason. Later, an anneal could grow the grains further.</p>
+</div>
+
+<h2 id="risks">Risks and backup plans</h2>
+<div class="scroll">
+<table>
+<thead><tr><th>If this happens</th><th>We do this</th></tr></thead>
+<tbody>
+<tr><td>The one-sided test strip curls or cracks</td><td>Coat both sides with the same thickness; if it still curls, keep films at 1 µm per side or thinner, or use the silicon nitride membrane windows</td></tr>
+<tr><td>Kapton isn't allowed in the Nano3 tool</td><td>Use the silicon nitride membrane windows above</td></tr>
+<tr><td>The recipe runs hotter than about 350 °C</td><td>Use ready-made silicon nitride membrane windows (about 200 nm thick) instead of Kapton; same method</td></tr>
+<tr><td>The camera can't resolve the strips</td><td>Use thicker films, a slower heat wave, or borrow a microscope IR camera</td></tr>
+<tr><td>The black coating carries too much heat</td><td>Make it as thin as possible; weigh it to keep it equal on every strip</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="open">Open questions and next steps</h2>
+<p><strong>Ask Nano3 (and PB) about the AlN deposition:</strong></p>
+<ul>
+<li>Which tool deposits AlN (sputtering or PECVD), what temperature does it run at, and can Kapton go in the chamber?</li>
+<li>How fast does it grow, and how thick can they go?</li>
+<li>How much stress does the film have? (This decides whether one-sided strips stay flat.)</li>
+<li>How long does a run take, and what does tool time cost? When does our training finish?</li>
+<li>Does PB's lab have a 3ω setup and lock-in amplifier, and can we pattern metal lines on the witness pieces?</li>
+</ul>
+<p><strong>Our side:</strong></p>
+<ul>
+<li>We already have an IR camera. Its model, lenses, frame rate and raw-data export can be checked later.</li>
+<li>Do the one-sided test deposition (see Samples) and check that it lies flat.</li>
+<li>First camera test: film a bare Kapton strip, clamped at both ends, with the normal lens. This shows how much the lens and averaging must improve.</li>
+</ul>
+<p class="note" style="margin-top:28px">Later, if time allows: compare AlN with SiO₂ and SiNₓ at 1 µm on Kapton. Cross-plane k (through the film's thickness) is measured only on the Si witness pieces with 3ω, and only if PB's lab has the setup.</p>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>{try{renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true}],throwOnError:false})}catch(e){}}</script>
+</body>
+</html>

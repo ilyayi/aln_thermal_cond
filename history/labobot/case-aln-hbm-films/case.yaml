@@ -1,0 +1,248 @@
+# The AlN study (2026-10-30/31) as a route-P case (CONTRACT.md 13). Open literature and our own heat
+# models only. The first framing (an AlN TSV liner) is pivoted at G0 to the flat dielectric films,
+# which carry 0.86 of a die period's vertical resistance. The study stops after G2: the film
+# experiment is planned, not yet run. Import: python -m orchestrator.cases import cases/aln-hbm-films
+id: aln-hbm-films
+title: AlN dielectrics on the vertical heat path of stacked memory
+field: semiconductor packaging (thermal)
+one_liner: HBM stacks run too hot; replace the SiO2 TSV liner with AlN to pull heat out of the DRAM dies.
+cutoff: 2026-10-30
+links:
+  - {title: "Short proposal (8 sections)", url: "history/proposals/2026-10-31_AlN_films_short_proposal.pdf"  # private page link replaced by the PDF in this repo}
+
+steps:
+  # ------------------------------------------------------------ first framing: the TSV liner
+  - step: frame
+    summary: Framed as a TSV-liner problem; a 16-high HBM stack beside a 1000 W GPU runs its hottest DRAM at 89 C.
+    files: [files/package_scan.txt]
+    numbers:
+      - {name: dram_max_baseline, value: 89, unit: C, source: "run:case-aln-hbm-films:frame:1/package_scan.txt"}
+      - {name: refresh_trip, value: 85, unit: C, source: "run:case-aln-hbm-films:frame:1/package_scan.txt"}
+    outputs:
+      problem: {statement: The hottest DRAM die in a 16-high HBM stack runs over the 85 C refresh trip,
+                system: GPU + 6x 16-high HBM on an interposer under a lid and cold plate,
+                system_metric: hottest DRAM temperature, unit: C, baseline: dram_max_baseline,
+                lever: AlN instead of SiO2 as the TSV liner, target_effect: "-4 K"}
+      spec: {target: "hottest DRAM under 85 C", material: AlN TSV liner, problem: HBM stacks run too hot,
+             system_metric: hottest DRAM temperature (C), lever: AlN TSV liner,
+             baseline: 89 C (package_scan.txt)}
+      route_why: [the request names a problem and a lever, not a recipe]
+      to_confirm:
+        - {kind: premise, what: the PHY power share of the HBM base die, why: no vendor number is public}
+
+  - step: relevance
+    summary: The liner is beside the vertical heat path; an AlN liner cuts a die period's resistance by 0.8%. Pivot to the flat films, 0.86 of it.
+    files: [files/die_period.txt]
+    numbers:
+      - {name: liner_share, value: 0.008, unit: fraction, source: "run:case-aln-hbm-films:relevance:1/die_period.txt"}
+      - {name: films_share, value: 0.86, unit: fraction, source: "run:case-aln-hbm-films:relevance:1/die_period.txt"}
+    gate_evidence: {key_numbers: [liner_share, films_share]}
+    outputs:
+      structure:
+        - {of: DRAM die, element: BEOL interlayer dielectric, material: SiO2, size: 9 levels about 8 um, source: "run:case-aln-hbm-films:relevance:1/die_period.txt",
+           part: BEOL dielectric and caps}
+        - {of: DRAM die, element: hybrid bond layer, material: SiO2, size: 1 um, source: "run:case-aln-hbm-films:relevance:1/die_period.txt", part: bond dielectric}
+        - {of: DRAM die, element: backside passivation, material: SiO2, size: 1 um, source: "run:case-aln-hbm-films:relevance:1/die_period.txt", part: backside passivation}
+        - {of: DRAM die, element: thinned die, material: silicon, size: 25 um, source: "run:case-aln-hbm-films:relevance:1/die_period.txt", part: silicon}
+        - {of: DRAM die, element: TSV liner, material: SiO2, size: 0.2 um around each via, source: "run:case-aln-hbm-films:relevance:1/die_period.txt", part: TSV liner}
+      budget:
+        - {part: BEOL dielectric and caps, share: 0.40, source: "run:case-aln-hbm-films:relevance:1/die_period.txt",
+           sources: [{source: dielectric between Cu levels, share: 0.8, model: "run:case-aln-hbm-films:relevance:1/die_period.txt"}, {source: etch-stop caps, share: 0.2, model: "run:case-aln-hbm-films:relevance:1/die_period.txt"}]}
+        - {part: bond dielectric, share: 0.17, source: "run:case-aln-hbm-films:relevance:1/die_period.txt"}
+        - {part: backside passivation, share: 0.16, source: "run:case-aln-hbm-films:relevance:1/die_period.txt"}
+        - {part: silicon, share: 0.14, source: "run:case-aln-hbm-films:relevance:1/die_period.txt"}
+        - {part: TSV liner, share: 0.008, source: "run:case-aln-hbm-films:relevance:1/die_period.txt", lever: true}
+      lever_share: 0.008
+      dilution: {unit_effect: AlN raises liner k about 100x, system_effect: 0.8% of the die-period resistance,
+                 factor: 0.008, basis: die-period micro cell at 40 um pitch}
+      effect: {metric: hottest DRAM temperature, unit: C, lo: 0, best: 0, hi: 0.1,
+               model: "run:case-aln-hbm-films:relevance:1/die_period.txt"}
+      competitors:
+        - {name: AlN in the flat dielectric films, effect: "-75% die-period resistance", cost: process change,
+           maturity: films sputtered in research labs, refs: []}
+      doability: {blockers: [], facilities: [sputter tool, TDTR], months: 2, trl: 3}
+      kill: [the liner is parallel to the heat path, not across it]
+      verdict: pivot
+      pivots:
+        - {problem: "Replace the flat SiO2 films on the vertical path (BEOL, backside, bond) with AlN",
+           why: they carry 0.86 of the die-period resistance, kind: material}
+        - {problem: Lower the DRAM PHY power under the hot spot, why: the PHY share sets the baseline, kind: premise}
+      to_confirm:
+        - {kind: judgment, what: one die-period cell stands for the whole stack, why: TSV field and the rest differ}
+
+  # ------------------------------------------------------------ after the pivot: the flat films
+  - step: frame
+    summary: Re-framed around the flat films; same system and metric, the lever is AlN in the BEOL, backside and bond dielectrics.
+    files: [files/package_films.txt]
+    numbers:
+      - {name: dram_max_hb_sio2, value: 78.3, unit: C, source: "run:case-aln-hbm-films:frame:2/package_films.txt"}
+    outputs:
+      problem: {statement: Heat from the DRAM dies crosses SiO2 films on its way to the lid,
+                system: hybrid-bonded 16-high HBM beside a 1000 W GPU,
+                system_metric: hottest DRAM temperature, unit: C, baseline: dram_max_hb_sio2,
+                lever: "AlN in the BEOL dielectric, backside passivation and bond dielectric", target_effect: "-5 K"}
+      spec: {target: "hottest DRAM 5 K cooler", material: AlN dielectric films, problem: HBM stacks run too hot,
+             system_metric: hottest DRAM temperature (C), lever: AlN flat films on the vertical path,
+             baseline: 78.3 C hybrid-bonded SiO2 (package_films.txt)}
+      route_why: [G0 pivot from the TSV liner]
+      to_confirm:
+        - {kind: premise, what: the stack is hybrid bonded, why: with microbumps the bump layer dominates instead}
+
+  - step: relevance
+    summary: The films carry most of the stack resistance; all-AlN films cool the hottest DRAM by 5.4 K (4.0 to 6.2 K over film k). Go.
+    files: [files/package_films.txt, files/die_period.txt]
+    numbers:
+      - {name: films_gain_best, value: 5.4, unit: K, err: 1.1, source: "run:case-aln-hbm-films:relevance:2/package_films.txt"}
+    gate_evidence: {key_numbers: [films_gain_best]}
+    outputs:
+      structure:
+        - {of: DRAM die, element: BEOL interlayer dielectric, material: SiO2, size: 9 levels about 8 um, source: "run:case-aln-hbm-films:relevance:2/die_period.txt",
+           part: flat films}
+        - {of: DRAM die, element: hybrid bond layer, material: SiO2, size: 1 um, source: "run:case-aln-hbm-films:relevance:2/die_period.txt", part: flat films}
+        - {of: DRAM die, element: backside passivation, material: SiO2, size: 1 um, source: "run:case-aln-hbm-films:relevance:2/die_period.txt", part: flat films}
+        - {of: DRAM die, element: thinned die, material: silicon, size: 25 um, source: "run:case-aln-hbm-films:relevance:2/die_period.txt", part: silicon}
+      budget:
+        - {part: flat films, share: 0.86, source: "run:case-aln-hbm-films:relevance:2/die_period.txt", lever: true,
+           sources: [{source: BEOL dielectric, share: 0.47, model: "run:case-aln-hbm-films:relevance:2/die_period.txt"}, {source: bond dielectric, share: 0.2, model: "run:case-aln-hbm-films:relevance:2/die_period.txt"},
+                     {source: backside passivation, share: 0.19, model: "run:case-aln-hbm-films:relevance:2/die_period.txt"}]}
+        - {part: silicon, share: 0.14, source: "run:case-aln-hbm-films:relevance:2/die_period.txt"}
+      lever_share: 0.86
+      dilution: {unit_effect: die-period resistance -75%, system_effect: hottest DRAM -5.4 K of a 43 K rise,
+                 factor: 0.13, basis: package model; the GPU heat through the lid is untouched}
+      effect: {metric: hottest DRAM temperature, unit: K, lo: 4.0, best: 5.4, hi: 6.2,
+               model: "run:case-aln-hbm-films:relevance:2/package_films.txt"}
+      competitors:
+        - {name: AlN-filled moulded underfill, effect: "-4.5 K at HBM4 with microbumps", cost: low, maturity: commercial fillers, refs: []}
+        - {name: better cold plate, effect: "moves GPU and DRAM together", cost: system, maturity: sold, refs: []}
+      doability: {blockers: [], facilities: [sputter tool, XRD, TDTR], months: 2, trl: 3}
+      kill: [sputtered AlN under 300 nm is weakly textured and below 5 W/mK]
+      verdict: go
+      pivots: []
+      to_confirm:
+        - {kind: judgment, what: the 20-high case is quoted only as an upside, why: no product number for it}
+
+  - step: scout
+    summary: Sputtered c-axis AlN is the pick; hBN and AlN-filled underfill are the rivals. The open gap is film k at 0.1 to 1 um and the Cu/AlN interface.
+    files: [files/lit_films.md]
+    numbers:
+      - {name: aln_k_300nm, value: 25.5, unit: W/mK, source: "run:case-aln-hbm-films:scout:1/lit_films.md"}
+      - {name: aln_k_100nm, value: 18.7, unit: W/mK, source: "run:case-aln-hbm-films:scout:1/lit_films.md"}
+    outputs:
+      candidates:
+        - {material: sputtered c-axis AlN, mechanism: high cross-plane k dielectric, best: aln_k_300nm, trl: 3, refs: []}
+        - {material: hBN, mechanism: layered dielectric, best: aln_k_100nm, trl: 2, refs: []}
+        - {material: AlN-filled underfill, mechanism: filler raises k_eff, best: aln_k_100nm, trl: 6, refs: []}
+      sota:
+        - {claim: sputtered AlN reaches 18.7 W/mK at 100 nm and 124 at 1.16 um cross-plane, number: aln_k_100nm, ref: "lit_films.md"}
+      gaps:
+        - {gap: no measured Cu/AlN boundary conductance, why_open: AlN films are studied on Si and SiO2 only, refs: []}
+        - {gap: k of AlN grown at back-end temperatures on SiO2, why_open: texture depends on the seed layer, refs: []}
+      pick: {material: sputtered c-axis AlN, target: hottest DRAM 5 K cooler, why: highest measured film k at back-end thickness}
+      to_confirm:
+        - {kind: source, what: the 2026 ECTC hybrid-bonding number, why: read from a secondary source}
+
+  - step: scope
+    summary: Measured film k exists on Si, the BEOL effect is simulated in the literature, and AlN spreads heat in RF parts. One film batch with XRD and TDTR, about USD 10k.
+    files: [files/proposal_plan.md, files/lit_films.md, files/package_films.txt]
+    tool_calls:
+      - {id: aln-tc-1, tool: opendata.papers_search, input: {query: AlN thin film cross-plane thermal conductivity sputtered}, summary: "3 results"}
+      - {id: aln-tc-2, tool: opendata.papers_search, input: {query: BEOL effective thermal conductivity AlN hBN dielectric}, summary: "2 results"}
+      - {id: aln-tc-3, tool: opendata.papers_search, input: {query: AlN heat spreader GaN RF device}, summary: "4 results"}
+      - {id: aln-tc-4, tool: opendata.patents_search, input: {query: aluminum nitride through silicon via liner}, summary: "1 result"}
+    citations:
+      - {ref: "ACS Nano 2023 (Perez, Kummel, Goodson)", title: Cross-plane k of sputtered AlN films, why: film k vs thickness}
+      - {ref: "IEEE EDL 2023 (Koroglu, Pop)", title: BEOL k_eff with hBN and AlN dielectrics, why: BEOL with AlN reaches 150 W/mK}
+      - {ref: "US9337078", title: TSV liner patent, why: "AlN liner named; stress, not heat"}
+    numbers:
+      - {name: expected_gain, value: 5.4, unit: K, err: 1.1, source: "run:case-aln-hbm-films:scope:1/package_films.txt"}
+      - {name: published_beol_keff_aln, value: 150, unit: W/mK, source: "run:case-aln-hbm-films:scope:1/lit_films.md"}
+    outputs:
+      quote: {usd: 10000, gpu_hours: 0, cpu_hours: 20, lab_runs: 14, days: 60}
+      novelty: {best_published: published_beol_keff_aln, closest: ["IEEE EDL 2023 (Koroglu, Pop)"], open: true}
+      plan: [grow AlN films at 3 thicknesses on Si and SiO2, XRD screen every film, TDTR on the best, refit the models]
+      patents: [{number: US9337078, claim: AlN as a TSV liner, use: parts list (liner process), status: stress only}]
+      freedom: AlN as a BEOL or bond dielectric for heat was not found in the patent search (one search only)
+      evidence:
+        isolate: {holds: true, claim: removing the film resistance alone cuts the die period 75%, sources: ["tool:aln-tc-2"]}
+        crude_fix: {holds: false, claim: no measured stack with AlN films found, sources: []}
+        elsewhere: {holds: true, claim: AlN films spread heat in GaN RF devices, sources: ["tool:aln-tc-3"]}
+      first_experiment: measure film k of AlN grown on SiO2 at back-end thickness, the crude fix the literature lacks
+      to_confirm:
+        - {kind: judgment, what: "films only, bonding later", why: the person cut the study to films on 2026-10-31}
+
+  - step: model
+    summary: The package model predicts the hottest DRAM at 72.9 C with all-AlN films against 78.3 C today; film k is the largest unknown on the gain.
+    files: [files/package_films.txt, files/package_scan.txt, files/calibration.txt]
+    numbers:
+      - {name: predicted_all_aln, value: 72.9, unit: C, err: 1.1, source: "run:case-aln-hbm-films:model:1/package_films.txt"}
+    outputs:
+      model_card: {scales: [die-period micro cell, 3D package finite volume], calibrated_on: [lit_films.md, calibration.txt],
+                   params: {pitch_um: 40, si_um: 25, cold_plate_h: 20000}}
+      predictions:
+        - {recipe: {films: all AlN, k: 25}, value: 72.9, err: 1.1}
+        - {recipe: {films: backside + bond AlN}, value: 75.6, err: 1.0}
+      calibration:
+        target: BEOL cross-plane conductivity (SiO2 dielectric)
+        unit: W/mK
+        source: "run:case-aln-hbm-films:model:1/calibration.txt"
+        points:
+          - {ref: koroglu-pop-2023, x: {beol: SiO2 9-level}, meas: 3.4, pred: 3.75, lo: 3.3, hi: 4.2, split: fit}
+      equation: "Tj = T_cool + f_phy * P * (R_pkg + sum(t_i / k_i) + sum(R_b))"
+      unknowns:
+        - {name: phy_power_share, term: f_phy, kind: condition, part: silicon, unit: fraction, range: [0.5, 0.8],
+           measured_by: on-die thermal sensor readings of a powered stack at known PHY load,
+           moves: {lo: 79, hi: 107}, source: "run:case-aln-hbm-films:model:1/package_scan.txt"}
+        - {name: aln_film_k, term: k_i, kind: property, part: flat films, unit: W/mK, range: [5, 60],
+           measured_by: TDTR on sputtered AlN films on SiO2 at 0.1-1 um, moves: {lo: 72.1, hi: 74.3},
+           source: "run:case-aln-hbm-films:model:1/package_films.txt"}
+      to_confirm:
+        - {kind: source, what: the Cu/AlN boundary conductance, why: not found; its range moves BEOL kz 10 to 26 W/mK but was not run in the package}
+        - {kind: premise, what: the PHY share moves the baseline far more than the films, why: it is the same for both arms; its range was run on the microbump (MUF) stack}
+
+  - step: novelty
+    summary: Film k of sputtered AlN is known on Si; AlN as the bond and backside dielectric of a DRAM stack, and its k on SiO2 at back-end temperature, are new.
+    tool_calls:
+      - {id: aln-tc-5, tool: opendata.papers_search, input: {query: AlN bond dielectric hybrid bonding thermal}, summary: "0 results"}
+      - {id: aln-tc-6, tool: opendata.patents_search, input: {query: aluminum nitride bonding layer stacked memory heat}, summary: "0 results"}
+    outputs:
+      table:
+        - {item: sputtered AlN film k vs thickness on Si, status: known, refs: ["ACS Nano 2023 (Perez, Kummel, Goodson)"], searched: [aln-tc-5]}
+        - {item: "AlN in the BEOL, simulated", status: partial, refs: ["IEEE EDL 2023 (Koroglu, Pop)"], searched: [aln-tc-5]}
+        - {item: AlN as the bond and backside dielectric of a DRAM stack, status: new, refs: [], searched: [aln-tc-5, aln-tc-6]}
+      claims:
+        - {claim: AlN films grown on SiO2 at back-end temperature keep k above 5 W/mK at 100-700 nm, unknown: aln_film_k,
+           gap: k is reported on Si and on textured seeds only, refs: []}
+      to_confirm:
+        - {kind: source, what: two search engines were asked, why: conference papers may be missed}
+
+  - step: pick_batch
+    summary: Twelve AlN films are grown and XRD-screened; the batch sent to TDTR is four of them plus a SiO2 reference film.
+    files: [files/protocol.md]
+    outputs:
+      batch:
+        - {id: f1, recipe: {t_nm: 100, substrate: SiO2/Si, setting: A}, predicted: {value: 15, err: 8}, why: thinnest on SiO2, group: sio2}
+        - {id: f2, recipe: {t_nm: 300, substrate: SiO2/Si, setting: A}, predicted: {value: 25, err: 10}, why: back-end thickness, group: sio2}
+        - {id: f3, recipe: {t_nm: 700, substrate: SiO2/Si, setting: A}, predicted: {value: 50, err: 20}, why: thick end, group: sio2}
+        - {id: f4, recipe: {t_nm: 300, substrate: Si, setting: A}, predicted: {value: 25.5, err: 5}, why: matches the published film, group: si}
+        - {id: r1, recipe: {film: SiO2 reference, t_nm: 300}, predicted: {value: 1.2, err: 0.1}, why: control, group: ref}
+      protocol: protocol.md
+      safety: {hazards: [sputter tool vacuum and RF], sds: [], ppe: [lab standard]}
+      tests:
+        - {id: t1, measures: aln_film_k, kills: AlN on SiO2 under 5 W/mK at 300 nm, precondition: XRD shows the (002) peak and the thickness is within 10%,
+           batch_ids: [f1, f2, f3]}
+        - {id: t2, measures: transfer of the published k, kills: our tool cannot reach the published film, precondition: same thickness as the paper,
+           batch_ids: [f4]}
+      ladder: {null_possible: true, spanning: "100 to 700 nm on the least-sure substrate (SiO2)",
+               proxy_check: XRD FWHM against TDTR k on the four measured films,
+               calibration: the SiO2 reference film and bare Si}
+      controls: [r1]
+      run_order: [f2, r1, f4, f1, f3]
+      next_study: [Cu/AlN boundary conductance, hybrid bonding with an AlN bond layer, a two-die stack]
+      to_confirm:
+        - {kind: judgment, what: four TDTR samples are enough, why: picked to keep the cost under USD 12k}
+
+gates:
+  - {gate: G0, yes: false, back_to: frame, note: "Replace the flat SiO2 films on the vertical path (BEOL, backside, bond) with AlN"}
+  - {gate: G0, yes: true, note: relevance verdict go}
+  - {gate: G1, yes: true, note: "films only; bonding and the two-die stack are the next study"}
+  - {gate: G2, yes: true, note: "film batch approved; lab not run yet"}

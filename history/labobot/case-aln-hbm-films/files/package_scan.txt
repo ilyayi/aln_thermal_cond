@@ -1,0 +1,10 @@
+Side-by-side (2.5D) GPU + HBM package, 3D finite-volume heat model (pkgtherm, PETSc CG + BoomerAMG).
+Liquid cold plate h = 20 kW/m2K at 35 C on TIM2 over a 55 mm Cu lid. Grid check: <0.1 K change.
+
+Scenario hbm4: 1000 W GPU, 6x 16-high HBM at 30 W each.
+Baseline: GPU 107 C, hottest DRAM 89 C (over the 85 C refresh trip).
+Where the DRAM rise comes from (superposition): 33 K from the GPU through the lid and cold plate,
+29 K from the stack's own power, of which about 30 K lies across the 16 bond layers at the PHY edge.
+Negligible (<0.5 K): microbump/underfill kz, interposer RDL, C4, base BEOL, die-height mismatch.
+LPDDR on package (SoC + memory): memory sits at the plate temperature; AlN gap fill does not help.
+Big unknown: the PHY power share (hbm4 MUF: 79 -> 107 C across base/PHY fractions 0.2/0.5 .. 0.5/0.8).

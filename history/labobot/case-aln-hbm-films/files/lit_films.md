@@ -1,0 +1,11 @@
+# Literature digest (open sources, read 2026-10-30)
+- Cross-plane k of sputtered AlN on Si: 100 nm 18.7, 300 nm 25.5, 647 nm 51, 1156 nm 124 W/mK (ACS Nano 2023, Perez, Kummel, Goodson).
+- 157 nm 19, 490 nm 43, 707 nm 80 W/mK (J Appl Phys 2022, Song et al.).
+- Under 300 nm on SiO2: up to 92 W/mK if c-axis textured, under 25 if weakly textured (Adv Funct Mater 2025, Vaziri et al.).
+- PEALD AlN about 1.7 W/mK (membrane). Thermal ALD claims are suspect.
+- Boundary conductance: AlN/Si 95-280 MW/m2K; AlN/SiO2 60-300 MW/m2K. Cu/AlN: not found.
+- BEOL: 4 um 9-level BEOL k_eff 3.4 (SiO2), 6.9 (hBN), 150 (AlN) W/mK (IEEE EDL 2023, Koroglu and Pop).
+- Hybrid bonding vs thermocompression cuts HBM internal resistance 12-13% (ECTC 2026, secondary).
+- No AlN or BN TSV-liner thermal study found; liners are studied for stress only.
+- Proxies for k: XRD rocking-curve FWHM (about 1/FWHM), grain size, O under 5%.
+- Services: TDTR at a commercial lab (about EUR 800-1400 per sample); FDTR; 3-omega at a university lab.

@@ -1,0 +1,4 @@
+Calibration of the micro cell against open data (one point; the stack model is not fitted to a measured stack).
+  9-level BEOL, SiO2 dielectric, cross-plane k_eff: measured 3.4 W/mK (IEEE EDL 2023, Koroglu and Pop);
+  our explicit-BEOL cell gives 3.75 W/mK with SiO2/SiCN, via fraction 0.02.
+No measured HBM stack temperature with known PHY power is public, so there is no holdout point.
