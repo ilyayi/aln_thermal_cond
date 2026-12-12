@@ -117,7 +117,7 @@ A bare substrate strip in the same camera frame gives the substrate's part of $G
 ### Pipeline
 
 ```mermaid
-flowchart LR
+flowchart TD
   A["Nano3 deposition<br/>SiO2 1 µm, AlN 0.5/1/2/4 µm<br/>one side of the substrate"] --> W["Si witness piece<br/>thickness t_film<br/>AFM grains"]
   A --> S["Cut 5 x 20 mm strips<br/>black coat on the film face"]
   S --> R["Rig in vacuum below 0.3 Pa<br/>film strip + bare strip<br/>in one camera frame"]
@@ -342,7 +342,11 @@ $$
 ### Calc 5. Film conductivity from the decay lengths
 
 $$
-G=h_\text{tot}L_d^2=11.63\times(0.770\times10^{-3})^2=6.90\times10^{-6}\ \text{W/K},\qquad G_\text{sub}=11.63\times(0.28\times10^{-3})^2=9.12\times10^{-7}\ \text{W/K}
+G=h_\text{tot}L_d^2=11.63\times(0.770\times10^{-3})^2=6.90\times10^{-6}\ \text{W/K}
+$$
+
+$$
+G_\text{sub}=h_\text{tot}L_\text{sub}^2=11.63\times(0.28\times10^{-3})^2=9.12\times10^{-7}\ \text{W/K}
 $$
 
 $$
@@ -447,7 +451,7 @@ Film share of the sideways heat for 1 µm AlN ($k$ = 6):
 | 1 mm glass ($k$ 1.4) | 0.43% |
 | 525 µm Si ($k$ 150) | 0.008% |
 
-**Decision:** use a thin, low-$k$ substrate for the camera. Oxidized Si is kept only as the witness piece (thickness, AFM, optional 3ω).
+**Decision:** use a thin, low-conductivity substrate for the camera. Oxidized Si is kept only as the witness piece (thickness, AFM, optional 3ω).
 
 ---
 
