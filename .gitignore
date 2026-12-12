@@ -6,3 +6,7 @@ sims/pkg-thermal/video/fr/
 sims/pkg-thermal/video/frp/
 sims/pkg-thermal/video/v3d/
 *.log
+
+# saved 3D temperature fields (116 MB): regenerate with stack16.py / pkg3d.py, see sims/pkg-thermal/README.md
+sims/pkg-thermal/results/stack16/*.npz
+sims/pkg-thermal/results/pkg3d/*.npz

@@ -538,7 +538,7 @@ model/
 data/                      synthetic example profiles (CSV) for trying analysis.py
 figures/                   figures used in this README
 team/                      updated plan + Gantt (xlsx and its builder), PB meeting notes
-sims/pkg-thermal/          earlier 3D package / stack / die-period thermal models, results, figures, videos
+sims/pkg-thermal/          earlier 3D package / stack / die-period thermal models, results (.jsonl), figures, videos
 history/                   superseded versions: proposals, project definitions, old project page, slides, LabObot case
 ```
 

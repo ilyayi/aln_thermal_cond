@@ -34,7 +34,8 @@ Figures: [`figs/v2`](figs/v2) (die-period breakdown, stack cases, maps, zoom, me
 ## Results files
 
 - `results/*.jsonl`: one JSON line per case (sweeps, tornado sensitivity, micro cells, package cases). `results/88/` holds runs done on a second machine.
-- `results/stack16/*.npz`, `results/pkg3d/*.npz`, `results/logic3d/`: saved 3D temperature fields used by the figure scripts (largest file 11 MB, 116 MB in total).
+- `results/logic3d/`: memory-on-logic projection results.
+- **Not in this repo:** the saved 3D temperature fields (`results/stack16/*.npz`, `results/pkg3d/*.npz`, 116 MB in total). They are only inputs to the figure scripts, and the figures they made are in `figs/`. To rebuild them, run `python stack16.py list` and `python stack16.py run CASE` (writes `results/stack16/CASE.npz`), and `python pkg3d.py list` and `python pkg3d.py run CASE [SCEN]` (writes `results/pkg3d/SCEN_CASE.npz`). The heavy stack runs are much faster with `petsc4py`.
 
 ## Running
 
