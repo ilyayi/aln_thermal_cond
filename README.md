@@ -4,21 +4,58 @@
 UCSD NANO 119 capstone design, built and run in NANO 120A/B (Winter/Spring 2027).
 Team: Osama, Max, Rohan, Ilya. Advisor: PB.
 
-We deposit thin films on one side of a thin, low-conductivity substrate and cut them into strips. Then we heat one end of each strip in vacuum and use an IR camera to watch how far the heat spreads. A film that conducts heat well makes the heat spread farther. One number per strip, its **decay length** $L_d$, gives the film's thermal conductivity $k_\text{film}$. We use it to show two things:
+## Main idea
 
-1. **AlN conducts heat better than SiO<sub>2</sub>** (1 µm of each, side by side).
-2. **How AlN's conductivity changes with thickness** (0.5, 1, 2 and 4 µm).
+- **Question:** does a thin AlN film spread heat better than a thin SiO<sub>2</sub> film, and how does AlN's thermal conductivity change with thickness (0.5, 1, 2 and 4 µm)?
+- **Why it matters:** in stacked chips like HBM memory, thin SiO<sub>2</sub>-type films trap most of the heat (86% of each die layer's heat resistance in our models). AlN could replace them, but its conductivity as a thin film is the big unknown.
+- **How:** we deposit the films on one side of a thin substrate and cut 5 × 20 mm strips. Then we heat one end of each strip in vacuum and film it with an IR camera. How far the heat spreads along the strip (the decay length $L_d$) gives the film's conductivity $k_\text{film}$.
+- **The trick:** a bare substrate strip sits next to every film strip in the same camera frame. Subtracting it removes the substrate's part, and the heat loss cancels when we compare films, so we don't need to know it exactly.
 
 ![Measurement rig](figures/fig1_setup.png)
 
-> All numbers below are **planning numbers** from [`model/params.py`](model/params.py). No film has been measured yet. Every number in this file comes from [`model/calc.py`](model/calc.py), and every figure comes from [`model/figures.py`](model/figures.py).
+## Progress (Dec 12, 2026)
+
+The design is finished (NANO 119). Nothing has been built or measured yet. That starts in NANO 120A on Jan 4, 2027.
+
+- [x] Project defined: SiO<sub>2</sub> vs AlN, plus the AlN thickness series
+- [x] Method chosen: steady-state decay length per strip, a bare strip in every frame, black coat on the film face only ([section 7](#7-how-we-get-k-the-model))
+- [x] Rig designed and parts listed ([section 5](#5-rig-and-parts))
+- [x] All planning calculations: heat loss, decay lengths, pixel size, vacuum level, heater power, camera noise, error budget, film stress ([section 8](#8-calculations), [`model/calc.py`](model/calc.py))
+- [x] Analysis code written and tested on simulated data ([`model/analysis.py`](model/analysis.py))
+- [x] Expected camera images and an expected result ([section 9](#9-expected-results))
+- [x] Plan and Gantt chart for NANO 120A ([`team/`](team))
+- [x] Meeting with PB; notes with updates in [`team/PB_notes.md`](team/PB_notes.md)
+- [x] Earlier package thermal models that show why AlN films matter ([section 11](#11-earlier-thermal-models-why-aln-films-matter), [`sims/pkg-thermal`](sims/pkg-thermal))
+
+## To do
+
+**January: get ready**
+- [ ] Pick the substrate and check that it's allowed in the Nano3 tools (PB, Nano3)
+- [ ] Get materials, a vacuum chamber with an IR window and a rotary-vane pump, and a close-up IR lens (Osama, Jan 4 to 15)
+- [ ] Find the IR camera model and check that it exports raw temperature data (Max, Jan 4 to 15)
+- [ ] Build the rig (Rohan, Jan 4 to 22)
+- [ ] Nano3 training; confirm the SiO<sub>2</sub> and AlN tools, deposition temperature and film stress (Ilya, Osama, by Feb 5)
+- [ ] Calibrate the camera, measure the back-face emissivity, check that the vacuum gets below 0.3 Pa (Max, Jan 18 to 29)
+- [ ] Agree on the success metric and the task owners (whole team)
+
+**February to March: make and measure**
+- [ ] Measure bare substrate strips. Milestone 1: they repeat within 3% (Max, Feb 5)
+- [ ] Test deposition of 1 µm AlN on one side and check curl. Milestone 2: go/no-go (Ilya, Osama, Feb 8 to 10)
+- [ ] Deposit 1 µm SiO<sub>2</sub> and 0.5, 1, 2 and 4 µm AlN, 3 strips each, with a Si witness piece in every run (Ilya, Osama, Feb 11 to 24)
+- [ ] Measure film thickness, roughness and grain size, and check curl. Milestone 3 (Rohan, Feb 26)
+- [ ] IR measurements of every strip. Milestone 4 (Max, Mar 8)
+- [ ] Analysis: $k$ for every strip with error bars, the AlN/SiO<sub>2</sub> ratio, and $k$ vs thickness. Milestone 5 (Ilya, Mar 12)
+- [ ] Presentation and NANO 120B plan (whole team, Mar 15)
+- [ ] Optional: cross-plane 3ω on the witness pieces, if PB's lab has the setup (Rohan)
+
+> All numbers in this README are **planning numbers** from [`model/params.py`](model/params.py). No film has been measured yet. Every number comes from [`model/calc.py`](model/calc.py), and every figure comes from [`model/figures.py`](model/figures.py).
 
 ---
 
 ## Contents
 
 1. [Project description](#1-project-description)
-2. [Status](#2-status-dec-12-2026)
+2. [Decisions and open questions](#2-decisions-and-open-questions)
 3. [Diagrams: pipeline and timeline](#3-diagrams)
 4. [Samples](#4-samples)
 5. [Rig and parts](#5-rig-and-parts)
@@ -57,13 +94,9 @@ A bare substrate strip in the same camera frame gives the substrate's part of $G
 
 ---
 
-## 2. Status (Dec 12, 2026)
+## 2. Decisions and open questions
 
-| | |
-|---|---|
-| **Stage** | Design finished (NANO 119). Build and measurement are in NANO 120A, starting Jan 4, 2027. |
-| **Done** | Physics plan and all planning calculations ([section 8](#8-calculations)). Analysis code tested on simulated data ([`model/analysis.py`](model/analysis.py)). Expected camera images and result figures. Package thermal models that motivate the study ([`sims/pkg-thermal`](sims/pkg-thermal)). |
-| **Not started** | Depositions, the rig, all measurements. |
+Progress and the to-do list are at the [top of this page](#progress-dec-12-2026).
 
 ### Decided
 
@@ -89,14 +122,6 @@ A bare substrate strip in the same camera frame gives the substrate's part of $G
 | A vacuum chamber with an IR window and a rotary-vane pump to borrow | PB | Air would shorten $L_d$ and add an unknown loss ([calc 8](#calc-8-air-vs-vacuum-and-how-good-the-vacuum-must-be)) |
 | Is $\varepsilon_\text{back}$ the same on AlN and SiO<sub>2</sub> strips? | measured in Jan | The substrate is partly IR-transparent, so the film under it may show through |
 | Does PB's lab have a 3ω setup? | PB | Optional cross-plane check on the witness pieces |
-
-### Next steps
-
-1. Jan 4 to 15: get materials and equipment access, identify the camera, finalize the test plan.
-2. Jan 4 to 22: build the rig. Jan 18 to 29: calibrate the camera and measure $\varepsilon_\text{back}$.
-3. Jan 25 to Feb 5: measure bare substrate strips (Milestone 1).
-4. Feb 8 to 10: test deposition of 1 µm AlN on one side and check curl (Milestone 2, go/no-go).
-5. Feb 11 to Mar 12: deposit all films, characterize them, measure them and analyze ([timeline](#timeline)).
 
 ### Decision log
 
